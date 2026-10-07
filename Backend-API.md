@@ -28,7 +28,7 @@ List volunteers, optional `?role=` filter (`category` is an alias).
 ## Incidents
 
 ### `POST /api/incidents` → 201
-Create a ticket. Body: `title, description, category, latitude, longitude, accuracy_m?, severity, reporter_name`.
+Create a ticket. Real fields (`IncidentIn`, models.py:56-63): `title, description, category, latitude, longitude, accuracy_m?, reporter_name`. There is **no** `severity` field.
 Server acknowledges (< 5 s), AI enrichment runs as background task.
 
 ### `GET /api/incidents` → 200
@@ -36,6 +36,7 @@ List tickets (canonical shape — see Ticket object below).
 
 ### `POST /api/sos` → 201
 One-tap SOS. Persists + acknowledges with P1 fail-safe urgency until triage.
+Note: `SosIn.photo_url` is accepted but currently **not persisted** (send_sos builds the ticket without it — main.py:163-174).
 
 ### `POST /api/incidents/{id}/dispatch?volunteer=<name>` → 200
 Manual dispatch override (coordinator). Untouched by dispatch-auto.
@@ -60,6 +61,26 @@ Also writes audit `dispatch_auto` + broadcasts WS `incident.dispatch_auto`.
 - `POST /api/incidents/{id}/correct` → 200 — coordinator correction (`ai_category`, `urgency`); raw report stays immutable
 - `POST /api/incidents/{id}/split` → 200 — clear cluster link (reversible clustering)
 - `GET /api/audit?incident_id=<id>` → 200 — immutable audit trail
+
+## ETA + realtime
+
+### `GET /api/eta?from_lat&from_lng&to_lat&to_lng` → 200 (main.py:362-380)
+ETA stub — haversine @ 30 km/h labelled `source: stub` (production proxies OSRM `/route/v1`).
+
+```json
+{"source": "stub|osrm", "distance_m": 1234.5, "eta_s": 148}
+```
+
+### `WS /ws/alerts` (main.py:383-394)
+Server frames (JSON): `hello`, `incident.sos`, `incident.created`, `incident.ai_updated`, `incident.dispatched`, `incident.dispatch_auto`. Frame shape:
+
+```json
+{"type": "incident.dispatched", "id": "abc123", "title": "SOS",
+ "category": "sos", "urgency": "P1", "status": "dispatched",
+ "latitude": -6.36, "longitude": 106.82, "created_at": "…"}
+```
+
+Client sends heartbeat text; must implement auto-reconnect with exponential backoff + REST re-sync (`GET /api/incidents`) on flaky networks.
 
 ## Ticket object (canonical)
 
