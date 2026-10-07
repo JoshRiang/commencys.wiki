@@ -1,6 +1,11 @@
 # Backend API
 
-Base URL: `http://100.89.180.23:8791` (Tailnet) · health: `GET /health`
+Base URL (public): `https://vector-server.tail53166f.ts.net/commencys`
+(Tailnet direct: `http://100.89.180.23:8791`) · health: `GET /health` (public: `/commencys/health`)
+
+> Write gate: all `POST/PUT/PATCH/DELETE` through the public demo proxy
+> require `X-Demo-Key` header (or `?key=`). Reads are open.
+> The demo APK has the key baked in (`--dart-define=DEMO_KEY`); local dev needs none.
 
 ## Volunteers
 
@@ -72,6 +77,8 @@ ETA stub — haversine @ 30 km/h labelled `source: stub` (production proxies OSR
 ```
 
 ### `WS /ws/alerts` (main.py:383-394)
+Public path preserves the funnel prefix: `wss://vector-server.tail53166f.ts.net/commencys/ws/alerts`.
+(The app builds this automatically — `AppConfig.wsUrlFor` appends `/ws/alerts` after any base path.)
 Server frames (JSON): `hello`, `incident.sos`, `incident.created`, `incident.ai_updated`, `incident.dispatched`, `incident.dispatch_auto`. Frame shape:
 
 ```json

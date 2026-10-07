@@ -5,15 +5,18 @@
 | Service | Address |
 |---|---|
 | Commencys backend | `127.0.0.1:8791` → Tailnet `http://100.89.180.23:8791` |
+| Commencys demo proxy (auth-gated) | `127.0.0.1:8793` → public `https://vector-server.tail53166f.ts.net/commencys` via Tailscale funnel `/commencys` on :443 |
 | Laya API | `127.0.0.1:8010` |
-| APK asset server | `100.89.180.23:8765` |
+| APK asset server | `100.89.180.23:8765` (docroot `~/vector_suite/data/public`, preview at `/commencys/preview/`) |
 
 ## Systemd (user units)
 
-- `commencys-backend.service` — FastAPI backend
+- `commencys-backend.service` — FastAPI backend (`:8791`)
+- `commencys-demo-proxy.service` — auth-gated demo proxy (`:8793` → `:8791`; writes need `X-Demo-Key`, token file at `~/.config/commencys-demo/token`)
 - `laya-api.service` — `laya-serve` (`LAYA_PRELOAD=0`, lazy-load; full preload OOM-stalls the box)
 
 ## APK
 
-CI builds release APK per push on main with Tailnet `API_BASE` baked in
-(`flutter_build.yml` → `app-release.apk` artifact).
+CI builds release APK per push on main with public base + baked demo key
+(`flutter_build.yml` → `--dart-define=API_BASE=https://vector-server.tail53166f.ts.net/commencys --dart-define=DEMO_KEY=${{ secrets.DEMO_KEY }}` → `app-release.apk` artifact).
+Demo flow: download APK from `~/vector_suite/data/public/commencys-demo-<sha>.apk` (also mirrored to `commencys-preview/`), open on device — writes just work, no manual key entry.
