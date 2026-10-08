@@ -1,5 +1,12 @@
 # Deployment
 
+## Versions
+
+- **v1.3.0** (PR #1, merge `8425985`, 2026-10-08): voice SOS + P1 full-screen
+  invites + map clearance fix + app icon. Backend 28/28, flutter 5/5 + 7/7 + 3/3,
+  analyze clean. CI runs `37716520097` / `37716519974`.
+- v1.2.0 and earlier: see `docs/05-deployment.md` release history.
+
 ## Ports
 
 | Service | Address |

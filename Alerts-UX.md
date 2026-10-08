@@ -1,6 +1,31 @@
 # Alerts UX
 
-`lib/screens/alerts_screen.dart` + `lib/widgets/invite_cards.dart`, Apple liquid-glass style.
+`lib/screens/alerts_screen.dart` + `lib/widgets/invite_cards.dart` + P1
+full-screen path (`lib/services/invite_alerts.dart` →
+`lib/screens/p1_invite_screen.dart` via `/p1-invite`), Apple liquid-glass style.
+
+## P1 full-screen invites (v1.3.0)
+
+When an invite targets the volunteer with **P1** urgency, `InviteAlertService`
+escalates beyond the card UI:
+
+- Full-screen intent notification (`flutter_local_notifications`,
+  `fullScreenIntent: true`, `AndroidNotificationCategory.alarm`) — turns the
+  screen on even when locked (needs `USE_FULL_SCREEN_INTENT` manifest
+  permission)
+- Insistent alarm sound (`additionalFlags` FLAG_INSISTENT — repeats until
+  acted on; cleared in `dismissEmergency` when the alert opens)
+- Emergency vibration pattern (`vibration` 3.x: `[0, 600, 250, 600, 250, 900]`)
+  + in-app haptic, alongside sound — never alone
+- Immediate in-app navigation via the global `AppNav.key`
+  (`navigatorKey` on `MaterialApp`) → `/p1-invite` route (`P1InviteScreen`:
+  accept/decline, works from any screen incl. WS callbacks with no
+  `BuildContext`)
+
+Non-P1 invites stay as heads-up notifications (default sound, no vibration
+pattern) + the SPECIAL INVITE card treatment below.
+Urgency renders in plain language via `lib/widgets/urgency_labels.dart`
+(P1 = "Segera/NOW").
 
 ## Special invites
 

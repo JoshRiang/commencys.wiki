@@ -43,6 +43,24 @@ List tickets (canonical shape — see Ticket object below).
 One-tap SOS. Persists + acknowledges with P1 fail-safe urgency until triage.
 Note: `SosIn.photo_url` is accepted but currently **not persisted** (send_sos builds the ticket without it — main.py:163-174).
 
+### `POST /api/sos-voice` → 201
+Voice SOS (multipart form). Same P1 fail-safe ack (< 5 s gateway; wider 15 s
+transcription budget) as `/api/sos`. Fields: `audio*` (AAC/m4a, max 60 s,
+`SOS_VOICE_MAX_BYTES` = 10 MB → 413 when exceeded), `latitude*`,
+`longitude*`, `accuracy_m`, `description`, `reporter_name`
+(default `Anonymous`), `duration_s`.
+
+The server transcribes Indonesian speech on-request (STT + offline ID→EN
+gloss) and stores the ticket as `title: "SOS (voice)"`,
+`urgency_source: "sos_voice_pending_triage"`. Empty audio / bad coords →
+422. When transcription fails, the ticket still persists with the P1
+fail-safe description "Voice SOS (unintelligible audio)" — a voice SOS is
+never dropped and never 5xxes for model reasons.
+
+Flutter client: `lib/widgets/voice_sos_widget.dart` (mic hold-to-record via
+`record` + `path_provider`) → `ApiClient.sendSosVoice` multipart;
+typed SOS stays in `lib/widgets/type_sos_widget.dart`.
+
 ### `POST /api/incidents/{id}/dispatch?volunteer=<name>` → 200
 Manual dispatch override (coordinator). Untouched by dispatch-auto.
 
